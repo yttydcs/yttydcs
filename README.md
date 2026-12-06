@@ -26,22 +26,30 @@ Codex on your laptop, Claude Code on a Linux box, Antigravity on a workstation �
 
 ```mermaid
 flowchart LR
-    U["Browser / Mobile<br/>React docking workspace"] -->|"HTTPS + WebSocket"| C
-    CLI["aib CLI"] --> C
-    subgraph C["Controller · Go"]
-        direction TB
-        A["Accounts · Projects · RBAC"]
-        S["Session routing · Presence"]
-        D["Data Tables<br/>PostgreSQL + Elasticsearch"]
-        V["Storage VFS<br/>WebDAV · Mirror · os.Root"]
-        K["Skills / MCP sync<br/>AES-GCM encrypted"]
+    subgraph Clients["Clients"]
+        U["Browser / Mobile<br/>React Docking Workspace"]
+        CLI["aib CLI"]
     end
-    C <-->|"durable outbox"| N1["Node · Windows"]
-    C <-->|"durable outbox"| N2["Node · Linux"]
-    C <-->|"durable outbox"| N3["K8s Agent Worker"]
-    N1 --> H1["Codex · Antigravity · Copilot CLI"]
-    N2 --> H2["Claude (ACP) · OpenCode · Qwen Code"]
-    N3 --> H3["Pi · custom ACP profiles"]
+
+    subgraph Control["Controller · Go"]
+        API["Control Plane API<br/>Accounts · Projects · RBAC · Presence"]
+        DATA["Data Tables<br/>PostgreSQL 16 + Elasticsearch 7.17"]
+        VFS["Storage VFS & Sync<br/>WebDAV · os.Root · AES-GCM Skills/MCP"]
+        API --> DATA
+        API --> VFS
+    end
+
+    subgraph Nodes["Execution Nodes · Go"]
+        N1["Windows Node<br/>Codex · Antigravity · Copilot CLI"]
+        N2["Linux Node<br/>Claude ACP · OpenCode · Qwen Code"]
+        N3["K8s Agent Worker<br/>Pi · Custom ACP Profiles"]
+    end
+
+    U <-->|"HTTPS + WebSocket"| API
+    CLI -->|"HTTPS"| API
+    API <-->|"Durable Outbox"| N1
+    API <-->|"Durable Outbox"| N2
+    API <-->|"Durable Outbox"| N3
 ```
 
 | Repo | What it is | Stack |
